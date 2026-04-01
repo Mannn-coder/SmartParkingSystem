@@ -1,13 +1,21 @@
+'use client';
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { user, reservationHistory } from "@/lib/data"
+import { reservationHistory } from "@/lib/data"
+import { useAuth } from "@/contexts/auth-context";
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 import { format } from "date-fns"
 import { Button } from "@/components/ui/button"
 
 export default function ProfilePage() {
+  const { user } = useAuth();
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
+
+  if (!user) {
+    return null; 
+  }
 
   return (
     <div className="space-y-8">

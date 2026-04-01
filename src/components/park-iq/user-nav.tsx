@@ -1,3 +1,5 @@
+'use client';
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,13 +11,18 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { user } from '@/lib/data';
+import { useAuth } from '@/contexts/auth-context';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { User, CreditCard, Settings, LogOut } from 'lucide-react';
 import Link from 'next/link';
 
 export function UserNav() {
+  const { user, logout } = useAuth();
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
+
+  if (!user) {
+    return null;
+  }
 
   return (
     <DropdownMenu>
@@ -52,7 +59,7 @@ export function UserNav() {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
+        <DropdownMenuItem onClick={logout}>
           <LogOut className="mr-2 h-4 w-4" />
           <span>Log out</span>
         </DropdownMenuItem>
