@@ -179,11 +179,8 @@ export function InteractiveMap() {
                           <CommandItem
                             key={zone.id}
                             value={zone.name}
-                            onSelect={(currentValue) => {
-                              const selected = parkingZones.find(z => z.name.toLowerCase() === currentValue.toLowerCase());
-                              if (selected) {
-                                setSelectedZoneId(selected.id);
-                              }
+                            onSelect={() => {
+                              setSelectedZoneId(zone.id);
                               setComboboxOpen(false);
                             }}
                           >
