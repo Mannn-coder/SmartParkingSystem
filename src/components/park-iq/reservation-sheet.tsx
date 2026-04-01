@@ -12,10 +12,10 @@ import {
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { useToast } from '@/hooks/use-toast';
 import type { ParkingSpot } from '@/lib/types';
 import { Car, Clock, Navigation, CheckCircle } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '../ui/alert-dialog';
+import { ParkingTicket } from './parking-ticket';
 
 const Motorcycle = (props: React.SVGProps<SVGSVGElement>) => (
     <svg
@@ -64,26 +64,24 @@ export function ReservationSheet({ spot, zoneName, isOpen, onOpenChange, onReser
   const durations = useMemo(() => (spot.vehicleType === 'bike' ? bikeDurations : carDurations), [spot.vehicleType]);
   const [duration, setDuration] = useState(durations[0].hours.toString());
   const [showNavDialog, setShowNavDialog] = useState(false);
-  const { toast } = useToast();
+  const [showTicket, setShowTicket] = useState(false);
 
   useEffect(() => {
     setDuration(durations[0].hours.toString());
-  }, [durations]);
+  }, [durations, spot]);
 
   const handleReserveClick = () => {
     onReserve(spot.id, spot.zoneId);
     onOpenChange(false);
-    toast({
-      title: 'Reservation Confirmed!',
-      description: `Spot ${spot.id} in ${zoneName} is now reserved for you.`,
-      action: (
-        <Button variant="outline" size="sm" onClick={() => setShowNavDialog(true)}>
-          <Navigation className="mr-2 h-4 w-4" />
-          Navigate
-        </Button>
-      ),
-    });
+    setTimeout(() => {
+      setShowTicket(true);
+    }, 150);
   };
+
+  const handleNavigate = () => {
+    setShowTicket(false);
+    setShowNavDialog(true);
+  }
 
   const selectedDuration = durations.find(d => d.hours.toString() === duration);
   const Icon = spot.vehicleType === 'bike' ? Motorcycle : Car;
@@ -141,6 +139,19 @@ export function ReservationSheet({ spot, zoneName, isOpen, onOpenChange, onReser
           </SheetFooter>
         </SheetContent>
       </Sheet>
+
+      {selectedDuration && (
+        <ParkingTicket
+          spot={spot}
+          zoneName={zoneName}
+          duration={selectedDuration.hours}
+          cost={selectedDuration.cost}
+          isOpen={showTicket}
+          onOpenChange={setShowTicket}
+          onNavigate={handleNavigate}
+        />
+      )}
+
       <AlertDialog open={showNavDialog} onOpenChange={setShowNavDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
