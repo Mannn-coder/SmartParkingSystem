@@ -18,12 +18,13 @@ import {
 import { parkingZonesData } from '@/lib/data';
 import type { ParkingSpot as ParkingSpotType, ParkingZone } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { Car, ZoomIn, ZoomOut } from 'lucide-react';
+import { Car, Motorcycle, ZoomIn, ZoomOut } from 'lucide-react';
 import { ReservationSheet } from './reservation-sheet';
 import { Button } from '../ui/button';
 
 const ParkingSpot = ({ spot, onSelect }: { spot: ParkingSpotType; onSelect: (spot: ParkingSpotType) => void }) => {
   const isActionable = spot.status === 'available';
+  const Icon = spot.vehicleType === 'bike' ? Motorcycle : Car;
   return (
     <button
       onClick={() => isActionable && onSelect(spot)}
@@ -38,9 +39,9 @@ const ParkingSpot = ({ spot, onSelect }: { spot: ParkingSpotType; onSelect: (spo
         },
         'dark:bg-opacity-20 dark:border-opacity-40'
       )}
-      aria-label={`Spot ${spot.id}, status: ${spot.status}`}
+      aria-label={`Spot ${spot.id}, status: ${spot.status}, type: ${spot.vehicleType}`}
     >
-      <Car className="h-6 w-6" />
+      <Icon className="h-6 w-6" />
       <span className="absolute -bottom-5 text-xs text-muted-foreground">{spot.id}</span>
     </button>
   );
@@ -63,10 +64,13 @@ export function InteractiveMap() {
           else if (randomStatus < 0.9) status = 'occupied';
           else status = 'unavailable';
 
+          const vehicleType = Math.random() < 0.3 ? 'bike' : 'car';
+
           return {
             id: `${zoneData.id.split('-')[1].toUpperCase()}-${i + 1}`,
             zoneId: zoneData.id,
             status: status,
+            vehicleType: vehicleType,
           };
         });
         return { ...zoneData, spots };

@@ -2,6 +2,7 @@ export type ParkingSpot = {
   id: string;
   zoneId: string;
   status: 'available' | 'occupied' | 'reserved' | 'unavailable';
+  vehicleType: 'car' | 'bike';
 };
 
 export type ParkingZone = {

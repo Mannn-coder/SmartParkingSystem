@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Sheet,
   SheetContent,
@@ -14,7 +14,7 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import type { ParkingSpot } from '@/lib/types';
-import { Car, Clock, DollarSign, Tag, Navigation, CheckCircle } from 'lucide-react';
+import { Car, Clock, Motorcycle, Navigation, CheckCircle } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '../ui/alert-dialog';
 
 type ReservationSheetProps = {
@@ -25,17 +25,29 @@ type ReservationSheetProps = {
   onReserve: (spotId: string, zoneId: string) => void;
 };
 
-const durations = [
+const carDurations = [
   { hours: 1, cost: 50 },
   { hours: 2, cost: 90 },
   { hours: 3, cost: 120 },
   { hours: 8, cost: 250 },
 ];
 
+const bikeDurations = [
+  { hours: 1, cost: 20 },
+  { hours: 2, cost: 35 },
+  { hours: 3, cost: 50 },
+  { hours: 8, cost: 100 },
+];
+
 export function ReservationSheet({ spot, zoneName, isOpen, onOpenChange, onReserve }: ReservationSheetProps) {
+  const durations = useMemo(() => (spot.vehicleType === 'bike' ? bikeDurations : carDurations), [spot.vehicleType]);
   const [duration, setDuration] = useState(durations[0].hours.toString());
   const [showNavDialog, setShowNavDialog] = useState(false);
   const { toast } = useToast();
+
+  useEffect(() => {
+    setDuration(durations[0].hours.toString());
+  }, [durations]);
 
   const handleReserveClick = () => {
     onReserve(spot.id, spot.zoneId);
@@ -53,6 +65,7 @@ export function ReservationSheet({ spot, zoneName, isOpen, onOpenChange, onReser
   };
 
   const selectedDuration = durations.find(d => d.hours.toString() === duration);
+  const Icon = spot.vehicleType === 'bike' ? Motorcycle : Car;
 
   return (
     <>
@@ -66,9 +79,9 @@ export function ReservationSheet({ spot, zoneName, isOpen, onOpenChange, onReser
           </SheetHeader>
           <div className="py-8 space-y-6">
             <div className="flex items-center gap-4 p-4 rounded-lg bg-secondary">
-                <Car className="h-6 w-6 text-primary" />
+                <Icon className="h-6 w-6 text-primary" />
                 <div>
-                    <p className="font-semibold">Spot {spot.id}</p>
+                    <p className="font-semibold capitalize">Spot {spot.id} ({spot.vehicleType})</p>
                     <p className="text-sm text-muted-foreground">{zoneName}</p>
                 </div>
             </div>
