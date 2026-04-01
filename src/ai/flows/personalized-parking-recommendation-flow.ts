@@ -38,7 +38,7 @@ const prompt = ai.definePrompt({
   name: 'personalizedParkingRecommendationPrompt',
   input: {schema: PersonalizedParkingRecommendationInputSchema},
   output: {schema: PersonalizedParkingRecommendationOutputSchema},
-  prompt: `You are an intelligent parking recommender tool. Your goal is to provide the single most optimal parking spot recommendation based on the user's destination, preferred arrival time, and current traffic conditions.\n\nConsider the following information:\nDestination: {{{destination}}}\nPreferred Arrival Time: {{{preferredArrivalTime}}}\nCurrent Traffic Conditions: {{{currentTrafficConditions}}}\n\nBased on this, recommend the single best parking spot. Provide a unique spot ID, its full address, the estimated walking time to the destination in minutes, the estimated cost in INR, and a clear reasoning for your recommendation. Make sure the spot ID is a simple unique string (e.g., "SPOT123").`,
+  prompt: `You are an intelligent parking recommender tool. Your goal is to provide the single most optimal parking spot recommendation based on the user's destination, preferred arrival time, and current traffic conditions.\n\nConsider the following information:\nDestination: {{{destination}}}\nPreferred Arrival Time: {{{preferredArrivalTime}}}\nCurrent Traffic Conditions: {{{currentTrafficConditions}}}\n\nBased on this, recommend the single best parking spot. Provide a unique spot ID, its full address, the estimated walking time to the destination in minutes, a low estimated cost in INR, and a clear reasoning for your recommendation. Make sure the spot ID is a simple unique string (e.g., "SPOT123").`,
 });
 
 const personalizedParkingRecommendationFlow = ai.defineFlow(

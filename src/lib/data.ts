@@ -37,13 +37,13 @@ export const reservationHistory: Reservation[] = [
 ];
 
 export const parkingZonesData = [
-  { id: 'zone-a', name: 'Gachibowli Tech Park', totalSpots: 120 },
+  { id: 'zone-a', name: 'Gachibowli Tech Park', totalSpots: 150 },
   { id: 'zone-b', name: 'Hitech City Cyber Towers', totalSpots: 200 },
-  { id: 'zone-c', name: 'Banjara Hills Road No. 1', totalSpots: 80 },
-  { id: 'zone-d', name: 'Jubilee Hills Check Post', totalSpots: 75 },
+  { id: 'zone-c', name: 'Banjara Hills Road No. 1', totalSpots: 150 },
+  { id: 'zone-d', name: 'Jubilee Hills Check Post', totalSpots: 150 },
   { id: 'zone-e', name: 'Kukatpally KPHB Colony', totalSpots: 150 },
-  { id: 'zone-f', name: 'Secunderabad Station Road', totalSpots: 100 },
-  { id: 'zone-g', name: 'Ameerpet Maitrivanam', totalSpots: 90 },
+  { id: 'zone-f', name: 'Secunderabad Station Road', totalSpots: 150 },
+  { id: 'zone-g', name: 'Ameerpet Maitrivanam', totalSpots: 150 },
   { id: 'zone-h', name: 'Madhapur Inorbit Mall', totalSpots: 250 },
   { id: 'zone-i', name: 'Shamshabad Airport Parking', totalSpots: 500 },
   { id: 'zone-j', name: 'Charminar Old City Lot', totalSpots: 60 },

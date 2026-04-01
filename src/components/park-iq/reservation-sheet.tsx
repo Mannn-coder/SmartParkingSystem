@@ -47,17 +47,17 @@ type ReservationSheetProps = {
 };
 
 const carDurations = [
-  { hours: 1, cost: 50 },
-  { hours: 2, cost: 90 },
-  { hours: 3, cost: 120 },
-  { hours: 8, cost: 250 },
+  { hours: 1, cost: 40 },
+  { hours: 2, cost: 70 },
+  { hours: 3, cost: 100 },
+  { hours: 8, cost: 200 },
 ];
 
 const bikeDurations = [
-  { hours: 1, cost: 20 },
-  { hours: 2, cost: 35 },
-  { hours: 3, cost: 50 },
-  { hours: 8, cost: 100 },
+  { hours: 1, cost: 15 },
+  { hours: 2, cost: 25 },
+  { hours: 3, cost: 40 },
+  { hours: 8, cost: 80 },
 ];
 
 export function ReservationSheet({ spot, zoneName, isOpen, onOpenChange, onReserve }: ReservationSheetProps) {

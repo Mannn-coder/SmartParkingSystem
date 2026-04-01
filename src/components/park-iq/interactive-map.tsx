@@ -9,16 +9,22 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command';
 import { parkingZonesData } from '@/lib/data';
 import type { ParkingSpot as ParkingSpotType, ParkingZone } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { Car, ZoomIn, ZoomOut } from 'lucide-react';
+import { Car, ZoomIn, ZoomOut, ChevronsUpDown, Check } from 'lucide-react';
 import { ReservationSheet } from './reservation-sheet';
 import { Button } from '../ui/button';
 
@@ -74,6 +80,7 @@ export function InteractiveMap() {
   const [selectedSpot, setSelectedSpot] = useState<ParkingSpotType | null>(null);
   const [isSheetOpen, setSheetOpen] = useState(false);
   const [zoom, setZoom] = useState(1);
+  const [isComboboxOpen, setComboboxOpen] = useState(false);
 
   useEffect(() => {
     const generateInitialSpots = () => {
@@ -146,18 +153,49 @@ export function InteractiveMap() {
               <CardDescription>Select a zone to view real-time spot availability.</CardDescription>
             </div>
             <div className="flex items-center gap-4">
-              <Select value={selectedZoneId} onValueChange={setSelectedZoneId}>
-                <SelectTrigger className="w-[220px]">
-                  <SelectValue placeholder="Select a zone" />
-                </SelectTrigger>
-                <SelectContent>
-                  {parkingZones.map(zone => (
-                    <SelectItem key={zone.id} value={zone.id}>
-                      {zone.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Popover open={isComboboxOpen} onOpenChange={setComboboxOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    role="combobox"
+                    aria-expanded={isComboboxOpen}
+                    className="w-[220px] justify-between"
+                  >
+                    {selectedZoneId
+                      ? parkingZones.find((zone) => zone.id === selectedZoneId)?.name
+                      : 'Select a zone...'}
+                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-[220px] p-0">
+                  <Command>
+                    <CommandInput placeholder="Search zone..." />
+                    <CommandEmpty>No zone found.</CommandEmpty>
+                    <CommandGroup>
+                      <CommandList>
+                        {parkingZones.map((zone) => (
+                          <CommandItem
+                            key={zone.id}
+                            value={zone.name}
+                            onSelect={() => {
+                              setSelectedZoneId(zone.id);
+                              setComboboxOpen(false);
+                            }}
+                          >
+                            <Check
+                              className={cn(
+                                'mr-2 h-4 w-4',
+                                selectedZoneId === zone.id ? 'opacity-100' : 'opacity-0'
+                              )}
+                            />
+                            {zone.name}
+                          </CommandItem>
+                        ))}
+                      </CommandList>
+                    </CommandGroup>
+                  </Command>
+                </PopoverContent>
+              </Popover>
               <div className="flex items-center gap-1">
                 <Button variant="outline" size="icon" onClick={() => setZoom(z => Math.max(0.5, z - 0.1))}>
                   <ZoomOut className="h-4 w-4" />
