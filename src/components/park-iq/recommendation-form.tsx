@@ -11,7 +11,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import type { PersonalizedParkingRecommendationOutput } from '@/ai/flows/personalized-parking-recommendation-flow';
-import { Loader2, Zap, AlertTriangle, MapPin, Clock, DollarSign, Lightbulb, Sparkles } from 'lucide-react';
+import { Loader2, Zap, AlertTriangle, MapPin, Clock, CreditCard, Lightbulb, Sparkles } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
@@ -149,7 +149,7 @@ export function RecommendationForm() {
                       </div>
                     </div>
                     <div className="flex items-start gap-3">
-                      <DollarSign className="h-5 w-5 mt-1 text-primary" />
+                      <CreditCard className="h-5 w-5 mt-1 text-primary" />
                       <div>
                         <p className="font-medium">Estimated Cost</p>
                         <p className="text-muted-foreground">{recommendedSpot.estimatedCost}</p>

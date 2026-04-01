@@ -49,7 +49,7 @@ export default function ProfilePage() {
                     <TableCell>{reservation.zoneName}</TableCell>
                     <TableCell>{reservation.spotId}</TableCell>
                     <TableCell>{format(reservation.startTime, "p")} - {format(reservation.endTime, "p")}</TableCell>
-                    <TableCell className="text-right">${reservation.cost.toFixed(2)}</TableCell>
+                    <TableCell className="text-right">₹{reservation.cost.toFixed(2)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

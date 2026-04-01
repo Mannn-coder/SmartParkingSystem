@@ -15,7 +15,7 @@ export const reservationHistory: Reservation[] = [
     zoneName: 'Zone B - East Garage',
     startTime: new Date(new Date().setDate(new Date().getDate() - 1)),
     endTime: new Date(new Date().setDate(new Date().getDate() - 1)),
-    cost: 10,
+    cost: 80,
   },
   {
     id: 'res-2',
@@ -23,7 +23,7 @@ export const reservationHistory: Reservation[] = [
     zoneName: 'Zone A - North Lot',
     startTime: new Date(new Date().setDate(new Date().getDate() - 2)),
     endTime: new Date(new Date().setDate(new Date().getDate() - 2)),
-    cost: 7.5,
+    cost: 60,
   },
   {
     id: 'res-3',
@@ -31,7 +31,7 @@ export const reservationHistory: Reservation[] = [
     zoneName: 'Zone C - South Lot',
     startTime: new Date(new Date().setDate(new Date().getDate() - 3)),
     endTime: new Date(new Date().setDate(new Date().getDate() - 3)),
-    cost: 8,
+    cost: 65,
   },
   {
     id: 'res-4',
@@ -39,7 +39,7 @@ export const reservationHistory: Reservation[] = [
     zoneName: 'Zone B - East Garage',
     startTime: new Date(new Date().setDate(new Date().getDate() - 5)),
     endTime: new Date(new Date().setDate(new Date().getDate() - 5)),
-    cost: 12,
+    cost: 100,
   },
 ];
 

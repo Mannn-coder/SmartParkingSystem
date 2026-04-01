@@ -26,10 +26,10 @@ type ReservationSheetProps = {
 };
 
 const durations = [
-  { hours: 1, cost: 5 },
-  { hours: 2, cost: 9 },
-  { hours: 3, cost: 12 },
-  { hours: 8, cost: 25 },
+  { hours: 1, cost: 50 },
+  { hours: 2, cost: 90 },
+  { hours: 3, cost: 120 },
+  { hours: 8, cost: 250 },
 ];
 
 export function ReservationSheet({ spot, zoneName, isOpen, onOpenChange, onReserve }: ReservationSheetProps) {
@@ -87,7 +87,7 @@ export function ReservationSheet({ spot, zoneName, isOpen, onOpenChange, onReser
                         <Clock className="h-5 w-5"/> 
                         <span className="font-semibold">{d.hours} Hour{d.hours > 1 ? 's' : ''}</span>
                       </div>
-                      <span className="text-lg font-bold">${d.cost}</span>
+                      <span className="text-lg font-bold">₹{d.cost}</span>
                     </Label>
                   </div>
                 ))}
@@ -98,7 +98,7 @@ export function ReservationSheet({ spot, zoneName, isOpen, onOpenChange, onReser
             <div className="w-full space-y-4">
                 <div className="flex justify-between items-center text-xl font-bold p-4 rounded-lg bg-primary text-primary-foreground">
                     <span>Total Cost:</span>
-                    <span>${selectedDuration?.cost}</span>
+                    <span>₹{selectedDuration?.cost}</span>
                 </div>
                 <Button onClick={handleReserveClick} className="w-full" size="lg">
                     Confirm & Reserve
