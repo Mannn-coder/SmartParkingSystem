@@ -1,0 +1,174 @@
+'use client';
+
+import { useState, useEffect, useMemo } from 'react';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { parkingZonesData } from '@/lib/data';
+import type { ParkingSpot as ParkingSpotType, ParkingZone } from '@/lib/types';
+import { cn } from '@/lib/utils';
+import { Car, ZoomIn, ZoomOut } from 'lucide-react';
+import { ReservationSheet } from './reservation-sheet';
+import { Button } from '../ui/button';
+
+const ParkingSpot = ({ spot, onSelect }: { spot: ParkingSpotType; onSelect: (spot: ParkingSpotType) => void }) => {
+  const isActionable = spot.status === 'available';
+  return (
+    <button
+      onClick={() => isActionable && onSelect(spot)}
+      disabled={!isActionable}
+      className={cn(
+        'relative flex h-12 w-12 items-center justify-center rounded-md border-2 transition-all duration-200',
+        {
+          'bg-green-100 border-green-300 text-green-700 hover:bg-green-200 hover:shadow-lg': spot.status === 'available',
+          'bg-red-100 border-red-300 text-red-700': spot.status === 'occupied',
+          'bg-blue-100 border-blue-300 text-blue-700': spot.status === 'reserved',
+          'bg-gray-100 border-gray-300 text-gray-400 cursor-not-allowed': spot.status === 'unavailable',
+        },
+        'dark:bg-opacity-20 dark:border-opacity-40'
+      )}
+      aria-label={`Spot ${spot.id}, status: ${spot.status}`}
+    >
+      <Car className="h-6 w-6" />
+      <span className="absolute -bottom-5 text-xs text-muted-foreground">{spot.id}</span>
+    </button>
+  );
+};
+
+export function InteractiveMap() {
+  const [parkingZones, setParkingZones] = useState<ParkingZone[]>([]);
+  const [selectedZoneId, setSelectedZoneId] = useState<string>(parkingZonesData[0].id);
+  const [selectedSpot, setSelectedSpot] = useState<ParkingSpotType | null>(null);
+  const [isSheetOpen, setSheetOpen] = useState(false);
+  const [zoom, setZoom] = useState(1);
+
+  useEffect(() => {
+    const generateInitialSpots = () => {
+      const zones = parkingZonesData.map(zoneData => {
+        const spots = Array.from({ length: zoneData.totalSpots }, (_, i) => {
+          const randomStatus = Math.random();
+          let status: ParkingSpotType['status'];
+          if (randomStatus < 0.6) status = 'available';
+          else if (randomStatus < 0.9) status = 'occupied';
+          else status = 'unavailable';
+
+          return {
+            id: `${zoneData.id.split('-')[1].toUpperCase()}-${i + 1}`,
+            zoneId: zoneData.id,
+            status: status,
+          };
+        });
+        return { ...zoneData, spots };
+      });
+      setParkingZones(zones);
+    };
+
+    generateInitialSpots();
+  }, []);
+
+  const handleSelectSpot = (spot: ParkingSpotType) => {
+    setSelectedSpot(spot);
+    setSheetOpen(true);
+  };
+  
+  const handleReservation = (spotId: string, zoneId: string) => {
+    setParkingZones(prevZones =>
+      prevZones.map(zone =>
+        zone.id === zoneId
+          ? {
+              ...zone,
+              spots: zone.spots.map(spot =>
+                spot.id === spotId ? { ...spot, status: 'reserved' } : spot
+              ),
+            }
+          : zone
+      )
+    );
+  };
+  
+  const selectedZone = useMemo(() => parkingZones.find(z => z.id === selectedZoneId), [parkingZones, selectedZoneId]);
+  
+  const stats = useMemo(() => {
+    if (!selectedZone) return { available: 0, occupied: 0, reserved: 0, total: 0 };
+    const available = selectedZone.spots.filter(s => s.status === 'available').length;
+    const occupied = selectedZone.spots.filter(s => s.status === 'occupied').length;
+    const reserved = selectedZone.spots.filter(s => s.status === 'reserved').length;
+    return { available, occupied, reserved, total: selectedZone.spots.length };
+  }, [selectedZone]);
+
+  if (parkingZones.length === 0) {
+    return <div>Loading Map...</div>;
+  }
+
+  return (
+    <>
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <CardTitle>Interactive Parking Map</CardTitle>
+              <CardDescription>Select a zone to view real-time spot availability.</CardDescription>
+            </div>
+            <div className="flex items-center gap-4">
+              <Select value={selectedZoneId} onValueChange={setSelectedZoneId}>
+                <SelectTrigger className="w-[220px]">
+                  <SelectValue placeholder="Select a zone" />
+                </SelectTrigger>
+                <SelectContent>
+                  {parkingZones.map(zone => (
+                    <SelectItem key={zone.id} value={zone.id}>
+                      {zone.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <div className="flex items-center gap-1">
+                <Button variant="outline" size="icon" onClick={() => setZoom(z => Math.max(0.5, z - 0.1))}>
+                  <ZoomOut className="h-4 w-4" />
+                </Button>
+                <Button variant="outline" size="icon" onClick={() => setZoom(z => Math.min(1.5, z + 0.1))}>
+                  <ZoomIn className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="flex justify-center items-center py-4 text-sm gap-6">
+              <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-full bg-green-400"></div>Available: {stats.available}</div>
+              <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-full bg-red-400"></div>Occupied: {stats.occupied}</div>
+              <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-full bg-blue-400"></div>Reserved: {stats.reserved}</div>
+              <div className="font-semibold">Total: {stats.total}</div>
+          </div>
+          <div className="overflow-auto rounded-lg border bg-muted/30 p-4">
+            <div className="grid gap-x-8 gap-y-10" style={{ transform: `scale(${zoom})`, transition: 'transform 0.2s ease-out', gridTemplateColumns: 'repeat(auto-fill, minmax(4rem, 1fr))' }}>
+              {selectedZone?.spots.map(spot => (
+                <ParkingSpot key={spot.id} spot={spot} onSelect={handleSelectSpot} />
+              ))}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      {selectedSpot && selectedZone && (
+        <ReservationSheet
+          spot={selectedSpot}
+          zoneName={selectedZone.name}
+          isOpen={isSheetOpen}
+          onOpenChange={setSheetOpen}
+          onReserve={handleReservation}
+        />
+      )}
+    </>
+  );
+}
