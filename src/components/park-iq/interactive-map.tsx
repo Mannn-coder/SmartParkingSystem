@@ -159,15 +159,17 @@ export function InteractiveMap() {
                     variant="outline"
                     role="combobox"
                     aria-expanded={isComboboxOpen}
-                    className="w-[220px] justify-between"
+                    className="w-[280px] justify-between md:w-[350px]"
                   >
-                    {selectedZoneId
-                      ? parkingZones.find((zone) => zone.id === selectedZoneId)?.name
-                      : 'Select a zone...'}
+                    <span className="truncate">
+                      {selectedZoneId
+                        ? parkingZones.find((zone) => zone.id === selectedZoneId)?.name
+                        : 'Select a zone...'}
+                    </span>
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-[220px] p-0">
+                <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
                   <Command>
                     <CommandInput placeholder="Search zone..." />
                     <CommandEmpty>No zone found.</CommandEmpty>
@@ -177,8 +179,11 @@ export function InteractiveMap() {
                           <CommandItem
                             key={zone.id}
                             value={zone.name}
-                            onSelect={() => {
-                              setSelectedZoneId(zone.id);
+                            onSelect={(currentValue) => {
+                              const selected = parkingZones.find(z => z.name.toLowerCase() === currentValue.toLowerCase());
+                              if (selected) {
+                                setSelectedZoneId(selected.id);
+                              }
                               setComboboxOpen(false);
                             }}
                           >
@@ -188,7 +193,7 @@ export function InteractiveMap() {
                                 selectedZoneId === zone.id ? 'opacity-100' : 'opacity-0'
                               )}
                             />
-                            {zone.name}
+                            <span className="truncate">{zone.name}</span>
                           </CommandItem>
                         ))}
                       </CommandList>
