@@ -14,8 +14,29 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import type { ParkingSpot } from '@/lib/types';
-import { Car, Clock, Motorcycle, Navigation, CheckCircle } from 'lucide-react';
+import { Car, Clock, Navigation, CheckCircle } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '../ui/alert-dialog';
+
+const Motorcycle = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="M11.38 3.46c.26-.23.64-.23.9 0l1.46 1.34c.22.2.35.48.35.78V11a2 2 0 0 0 2 2h3.34a1 1 0 0 1 1 .86c.03.35-.12.7-.4.9-.3.2-.6.2-.9.2H5.4a1 1 0 0 1-.9-.67c-.08-.34.05-.71.37-.93.22-.15.49-.2.73-.2h3.28a2 2 0 0 0 2-2V5.58c0-.3.13-.58.35-.78z"/>
+      <path d="m5.2 11.5 2.6-2.6"/>
+      <path d="M17.41 11.5 15.2 8.5"/>
+      <circle cx="6" cy="18" r="2"/>
+      <circle cx="18" cy="18" r="2"/>
+    </svg>
+  );
 
 type ReservationSheetProps = {
   spot: ParkingSpot;
