@@ -1,5 +1,8 @@
 'use client';
 
+import { useRef } from 'react';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
 import {
   Dialog,
   DialogContent,
@@ -10,7 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import type { ParkingSpot } from '@/lib/types';
-import { Car, Clock, Calendar, IndianRupee, Navigation } from 'lucide-react';
+import { Car, Clock, Calendar, IndianRupee, Navigation, Download } from 'lucide-react';
 import Image from 'next/image';
 
 const Motorcycle = (props: React.SVGProps<SVGSVGElement>) => (
@@ -46,7 +49,24 @@ type ParkingTicketProps = {
 };
 
 export function ParkingTicket({ spot, zoneName, duration, cost, isOpen, onOpenChange, onNavigate }: ParkingTicketProps) {
+  const ticketRef = useRef<HTMLDivElement>(null);
+
   if (!isOpen) return null;
+  
+  const handleDownload = () => {
+    if (ticketRef.current) {
+      html2canvas(ticketRef.current, { scale: 2 }).then((canvas) => {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF({
+          orientation: 'portrait',
+          unit: 'px',
+          format: [canvas.width, canvas.height]
+        });
+        pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+        pdf.save(`parking-ticket-${spot.id}.pdf`);
+      });
+    }
+  };
 
   const VehicleIcon = spot.vehicleType === 'bike' ? Motorcycle : Car;
   const startTime = new Date();
@@ -58,59 +78,67 @@ export function ParkingTicket({ spot, zoneName, duration, cost, isOpen, onOpenCh
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="text-2xl text-center font-bold text-primary">Parking Ticket</DialogTitle>
-          <DialogDescription className="text-center">
-            Your reservation is confirmed. Present this ticket for entry.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="my-4 p-4 border-2 border-dashed border-primary rounded-lg bg-secondary/30 space-y-4">
-            <div className="text-center">
-                <p className="text-sm text-muted-foreground">Parking Zone</p>
-                <p className="text-lg font-semibold">{zoneName}</p>
-            </div>
-            <div className="flex justify-around text-center">
-                <div>
-                    <p className="text-sm text-muted-foreground">Spot</p>
-                    <p className="text-2xl font-bold">{spot.id}</p>
-                </div>
-                <div>
-                    <p className="text-sm text-muted-foreground">Vehicle</p>
-                    <div className="flex justify-center items-center gap-2">
-                        <VehicleIcon className="h-6 w-6" />
-                        <span className="text-lg font-semibold capitalize">{spot.vehicleType}</span>
-                    </div>
-                </div>
-            </div>
-             <div className="border-t border-dashed border-muted-foreground my-2"></div>
-            <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                    <span className="text-muted-foreground flex items-center gap-1"><Calendar className="h-4 w-4" /> Date</span>
-                    <span>{startTime.toLocaleDateString()}</span>
-                </div>
-                <div className="flex justify-between">
-                    <span className="text-muted-foreground flex items-center gap-1"><Clock className="h-4 w-4" /> Duration</span>
-                    <span>{startTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} - {endTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} ({duration} hrs)</span>
-                </div>
-                <div className="flex justify-between font-bold text-base">
-                    <span className="text-muted-foreground flex items-center gap-1"><IndianRupee className="h-4 w-4" /> Total Cost</span>
-                    <span>₹{cost}</span>
-                </div>
-            </div>
-             <div className="border-t border-dashed border-muted-foreground my-2"></div>
-             <div className="flex flex-col items-center justify-center gap-2">
-                <Image src={qrCodeUrl} alt="QR Code for reservation" width={150} height={150} />
-                <p className="text-xs text-muted-foreground">Scan for details</p>
-            </div>
+        <div ref={ticketRef} className="bg-background">
+          <DialogHeader>
+            <DialogTitle className="text-2xl text-center font-bold text-primary">Parking Ticket</DialogTitle>
+            <DialogDescription className="text-center">
+              Your reservation is confirmed. Present this ticket for entry.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="my-4 p-4 border-2 border-dashed border-primary rounded-lg bg-secondary/30 space-y-4">
+              <div className="text-center">
+                  <p className="text-sm text-muted-foreground">Parking Zone</p>
+                  <p className="text-lg font-semibold">{zoneName}</p>
+              </div>
+              <div className="flex justify-around text-center">
+                  <div>
+                      <p className="text-sm text-muted-foreground">Spot</p>
+                      <p className="text-2xl font-bold">{spot.id}</p>
+                  </div>
+                  <div>
+                      <p className="text-sm text-muted-foreground">Vehicle</p>
+                      <div className="flex justify-center items-center gap-2">
+                          <VehicleIcon className="h-6 w-6" />
+                          <span className="text-lg font-semibold capitalize">{spot.vehicleType}</span>
+                      </div>
+                  </div>
+              </div>
+               <div className="border-t border-dashed border-muted-foreground my-2"></div>
+              <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                      <span className="text-muted-foreground flex items-center gap-1"><Calendar className="h-4 w-4" /> Date</span>
+                      <span>{startTime.toLocaleDateString()}</span>
+                  </div>
+                  <div className="flex justify-between">
+                      <span className="text-muted-foreground flex items-center gap-1"><Clock className="h-4 w-4" /> Duration</span>
+                      <span>{startTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} - {endTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} ({duration} hrs)</span>
+                  </div>
+                  <div className="flex justify-between font-bold text-base">
+                      <span className="text-muted-foreground flex items-center gap-1"><IndianRupee className="h-4 w-4" /> Total Cost</span>
+                      <span>₹{cost}</span>
+                  </div>
+              </div>
+               <div className="border-t border-dashed border-muted-foreground my-2"></div>
+               <div className="flex flex-col items-center justify-center gap-2">
+                  <Image src={qrCodeUrl} alt="QR Code for reservation" width={150} height={150} />
+                  <p className="text-xs text-muted-foreground">Scan for details</p>
+              </div>
+          </div>
         </div>
-        <DialogFooter className="flex-row sm:justify-between gap-2">
+        <DialogFooter className="sm:justify-between">
           <Button type="button" variant="outline" onClick={onNavigate}>
             <Navigation className="mr-2 h-4 w-4" />
             Navigate
           </Button>
-          <Button type="button" onClick={() => onOpenChange(false)}>
-            Close
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="secondary" onClick={handleDownload}>
+                <Download className="mr-2 h-4 w-4" />
+                Download
+            </Button>
+            <Button type="button" onClick={() => onOpenChange(false)}>
+              Close
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
