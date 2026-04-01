@@ -4,8 +4,8 @@ import { PlaceHolderImages } from './placeholder-images';
 const userAvatar = PlaceHolderImages.find((img) => img.id === 'user-avatar');
 
 export const user: User = {
-  name: 'Alex Doe',
-  email: 'alex.doe@example.com',
+  name: 'Abhi',
+  email: 'abhi@example.com',
 };
 
 export const reservationHistory: Reservation[] = [
