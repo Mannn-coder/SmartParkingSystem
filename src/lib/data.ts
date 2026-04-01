@@ -60,4 +60,12 @@ export const parkingZonesData = [
   { id: 'zone-u', name: 'Kondapur Botanical Gardens', totalSpots: 65 },
   { id: 'zone-v', name: 'Somajiguda Circle', totalSpots: 70 },
   { id: 'zone-w', name: 'Mehdipatnam Rythu Bazar', totalSpots: 45 },
+  { id: 'zone-x', name: 'PVR RK Cineplex, Banjara Hills', totalSpots: 90 },
+  { id: 'zone-y', name: 'Asian M Cube Mall, Attapur', totalSpots: 100 },
+  { id: 'zone-z', name: 'Cinepolis, Manjeera Mall', totalSpots: 150 },
+  { id: 'zone-aa', name: 'Sudharshan 35MM, RTC X Roads', totalSpots: 50 },
+  { id: 'zone-ab', name: 'Prasads Multiplex, Necklace Road', totalSpots: 220 },
+  { id: 'zone-ac', name: 'AMB Cinemas, Gachibowli', totalSpots: 300 },
+  { id: 'zone-ad', name: 'PVR Forum Mall, Kukatpally', totalSpots: 180 },
+  { id: 'zone-ae', name: 'INOX GVK One, Banjara Hills', totalSpots: 160 },
 ];
