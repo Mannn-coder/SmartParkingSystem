@@ -24,7 +24,7 @@ import {
 import { parkingZonesData } from '@/lib/data';
 import type { ParkingSpot as ParkingSpotType, ParkingZone } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { Car, ZoomIn, ZoomOut, ChevronsUpDown, Check } from 'lucide-react';
+import { Car, ZoomIn, ZoomOut, ChevronsUpDown, Check, MapPin } from 'lucide-react';
 import { ReservationSheet } from './reservation-sheet';
 import { Button } from '../ui/button';
 
@@ -81,9 +81,33 @@ export function InteractiveMap() {
   const [isSheetOpen, setSheetOpen] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [isComboboxOpen, setComboboxOpen] = useState(false);
+  
+  const generateAndSetSpots = (zoneId: string) => {
+    setParkingZones(prevZones => {
+      // If zones are already populated, just shuffle the selected one
+      if (prevZones.length > 0) {
+        return prevZones.map(zone => {
+          if (zone.id === zoneId) {
+            const newSpots = zone.spots.map(spot => {
+               // Keep reserved spots as is, shuffle others
+              if (spot.status === 'reserved') return spot;
 
-  useEffect(() => {
-    const generateInitialSpots = () => {
+              const randomStatus = Math.random();
+              let status: ParkingSpotType['status'];
+              if (randomStatus < 0.6) status = 'available';
+              else if (randomStatus < 0.9) status = 'occupied';
+              else status = 'unavailable';
+
+              const vehicleType = Math.random() < 0.3 ? 'bike' : 'car';
+              return { ...spot, status, vehicleType };
+            });
+            return { ...zone, spots: newSpots };
+          }
+          return zone;
+        });
+      }
+
+      // Initial generation
       const zones = parkingZonesData.map(zoneData => {
         const spots = Array.from({ length: zoneData.totalSpots }, (_, i) => {
           const randomStatus = Math.random();
@@ -103,11 +127,14 @@ export function InteractiveMap() {
         });
         return { ...zoneData, spots };
       });
-      setParkingZones(zones);
-    };
+      return zones;
+    });
+  }
 
-    generateInitialSpots();
-  }, []);
+  useEffect(() => {
+    generateAndSetSpots(selectedZoneId);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedZoneId]);
 
   const handleSelectSpot = (spot: ParkingSpotType) => {
     setSelectedSpot(spot);
@@ -159,7 +186,7 @@ export function InteractiveMap() {
                     variant="outline"
                     role="combobox"
                     aria-expanded={isComboboxOpen}
-                    className="w-[280px] justify-between md:w-[350px]"
+                    className="w-[200px] justify-between md:w-[250px] lg:w-[350px]"
                   >
                     <span className="truncate">
                       {selectedZoneId
@@ -175,17 +202,12 @@ export function InteractiveMap() {
                     <CommandEmpty>No zone found.</CommandEmpty>
                     <CommandGroup>
                       <CommandList>
-                        {parkingZones.map((zone) => (
+                        {parkingZonesData.map((zone) => (
                           <CommandItem
                             key={zone.id}
                             value={zone.name}
-                            onSelect={(currentValue) => {
-                              const selected = parkingZones.find(
-                                (z) => z.name.toLowerCase() === currentValue.toLowerCase()
-                              );
-                              if (selected) {
-                                setSelectedZoneId(selected.id);
-                              }
+                            onSelect={() => {
+                              setSelectedZoneId(zone.id);
                               setComboboxOpen(false);
                             }}
                           >
@@ -203,6 +225,14 @@ export function InteractiveMap() {
                   </Command>
                 </PopoverContent>
               </Popover>
+               {selectedZone && (
+                <Button variant="outline" asChild>
+                  <a href={selectedZone.googleMapsUrl} target="_blank" rel="noopener noreferrer">
+                    <MapPin className="mr-2 h-4 w-4" />
+                    <span className="hidden md:inline">View on Map</span>
+                  </a>
+                </Button>
+              )}
               <div className="flex items-center gap-1">
                 <Button variant="outline" size="icon" onClick={() => setZoom(z => Math.max(0.5, z - 0.1))}>
                   <ZoomOut className="h-4 w-4" />
