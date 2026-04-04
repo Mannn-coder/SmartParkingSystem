@@ -9,6 +9,7 @@ export type ParkingZone = {
   id: string;
   name: string;
   spots: ParkingSpot[];
+  googleMapsUrl: string;
 };
 
 export type User = {
